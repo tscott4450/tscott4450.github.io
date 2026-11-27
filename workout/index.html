@@ -252,6 +252,7 @@ Lower / Upper / Lower / Upper • 0–1 RIR • Double Progression
 </div>
 </header>
 
+<div id="blockTabs" class="week-tabs"></div>
 <div id="weekTabs" class="week-tabs"></div>
 <div id="dayTabs" class="day-tabs"></div>
 
@@ -265,6 +266,7 @@ Each week has its own workout log.
 <strong>Progression:</strong> Hit the top of the rep range on all prescribed sets, then increase the weight next time.
 </div>
 
+<div id="blockRules" class="tip"><strong>Block 2:</strong> Set 1: 1 RIR. Set 2: 0–1 RIR (1 RIR on heavy squats and RDLs). Rest 3–4 min for compounds, 2–3 min for isolations. StairMaster: 40 min/week. Warm-ups excluded.</div>
 <div id="exerciseList"></div>
 
 </main>
@@ -276,7 +278,7 @@ Each week has its own workout log.
 
 <script>
 
-const program = {
+const originalProgram = {
 
 "Day 1 – Lower A":[
 ["Belt Squat","2 × 6–10"],
@@ -311,7 +313,7 @@ const program = {
 ["Incline DB Bench","2 × 6–10"],
 ["Chest-Supported DB Row","2 × 6–10"],
 ["1-Arm Lat Pulldown","2 × 8–12"],
-["Military Shoulder Press","2 × 6–10"],
+["Seated DB Shoulder Press","2 × 6–10"],
 ["Cable Fly","2 × 8–15"],
 ["Cable Lateral Raise","2 × 10–15"],
 ["Cable Curl","2 × 8–12"],
@@ -320,13 +322,142 @@ const program = {
 
 };
 
+const newProgram = {
+  "Day 1 – Lower A": [
+    [
+      "Belt Squat",
+      "2 × 6–10"
+    ],
+    [
+      "Lying Leg Curl",
+      "2 × 6–10"
+    ],
+    [
+      "Barbell Romanian Deadlift",
+      "2 × 6–10"
+    ],
+    [
+      "Leg Extension",
+      "2 × 8–12"
+    ],
+    [
+      "Calf Raise",
+      "2 × 8–12"
+    ],
+    [
+      "Freak Athlete Decline Sit-Up",
+      "2 × 10–15"
+    ]
+  ],
+  "Day 2 – Upper A": [
+    [
+      "Flat Barbell Bench Press",
+      "2 × 5–8"
+    ],
+    [
+      "Walrus Low Row – Neutral Grip",
+      "2 × 6–10"
+    ],
+    [
+      "Incline Dumbbell Press",
+      "2 × 6–10"
+    ],
+    [
+      "Walrus Lat Pulldown – Medium Grip",
+      "2 × 6–10"
+    ],
+    [
+      "Single-Arm Cable Lateral Raise",
+      "2 × 10–15"
+    ],
+    [
+      "Overhead Cable Triceps Extension",
+      "2 × 8–12"
+    ],
+    [
+      "Cable Curl",
+      "2 × 8–12"
+    ]
+  ],
+  "Day 3 – Lower B": [
+    [
+      "Barbell Squat",
+      "2 × 5–8"
+    ],
+    [
+      "Lying Leg Curl",
+      "2 × 8–12"
+    ],
+    [
+      "Goblet Squat",
+      "2 × 8–12"
+    ],
+    [
+      "Freak Athlete 45° Hip Extension",
+      "2 × 8–12"
+    ],
+    [
+      "Leg Extension",
+      "2 × 10–15"
+    ],
+    [
+      "Calf Raise",
+      "2 × 10–15"
+    ],
+    [
+      "Kneeling Cable Crunch",
+      "2 × 10–15"
+    ]
+  ],
+  "Day 4 – Upper B": [
+    [
+      "Incline Barbell Bench Press",
+      "2 × 6–10"
+    ],
+    [
+      "Walrus Low Row – Wide Grip",
+      "2 × 6–10"
+    ],
+    [
+      "Walrus Lat Pulldown – Underhand Grip",
+      "2 × 6–10"
+    ],
+    [
+      "Seated Dumbbell Shoulder Press",
+      "2 × 6–10"
+    ],
+    [
+      "Cable Chest Fly",
+      "2 × 10–15"
+    ],
+    [
+      "Dumbbell Lateral Raise",
+      "2 × 10–15"
+    ],
+    [
+      "Cable Reverse Fly",
+      "2 × 10–15"
+    ],
+    [
+      "Dumbbell Hammer Curl",
+      "2 × 8–12"
+    ],
+    [
+      "Cable Triceps Pushdown",
+      "2 × 8–12"
+    ]
+  ]
+};
+let currentBlock=2;
+let program=newProgram;
+
 const weeks = Array.from({length:12},(_,i)=>"Week "+(i+1));
 
 let currentWeek=0;
 let currentDay=Object.keys(program)[0];
 
 function storageKey(week,day){
-  return "hypertrophy_"+week+"_"+day;
+  return (currentBlock===1 ? "hypertrophy_" : "hypertrophy_block2_")+week+"_"+day;
 }
 
 function getSaved(week,day){
@@ -337,6 +468,26 @@ function getSaved(week,day){
   }
 }
 
+function renderBlocks(){
+ const root=document.getElementById("blockTabs");
+ root.innerHTML="";
+ [1,2].forEach(block=>{
+  const b=document.createElement("button");
+  b.className="tab"+(block===currentBlock?" active":"");
+  b.textContent=block===1?"Block 1 – Original":"Block 2 – New Program";
+  b.onclick=()=>{
+   if(block===currentBlock)return;
+   saveWorkout(false);
+   currentBlock=block;
+   program=block===1?originalProgram:newProgram;
+   currentWeek=0;
+   currentDay=Object.keys(program)[0];
+   renderBlocks(); renderWeeks(); renderDays(); renderExercises();
+  };
+  root.appendChild(b);
+ });
+ document.getElementById("blockRules").hidden=currentBlock!==2;
+}
 function renderWeeks(){
   const root=document.getElementById("weekTabs");
   root.innerHTML="";
@@ -626,6 +777,7 @@ function clearDay(){
   }
 }
 
+renderBlocks();
 renderWeeks();
 renderDays();
 renderExercises();
